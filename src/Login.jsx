@@ -1,4 +1,4 @@
-import axios from "axios";
+//import axios from "axios";
 import { useState } from "react";
 
 export default function Login(){
@@ -20,11 +20,20 @@ export default function Login(){
          e.preventDefault();
 
          try {
-            const response=await axios.post('http://localhost:8000/api/login',formData);
 
-            localStorage.setItem('sanctum_token',response.data.token)
+           
+           const response=await fetch('http://localhost:8000/api/login',{
+             method:'POST',
+             headers:{ 'Content-Type':'application/json'},
+             body:JSON.stringify(formData),
+          
+           });
 
-           console.log(response.data.token)
+            //localStorage.setItem('sanctum_token',response.data.token)
+            const data=await response.json();
+            localStorage.setItem('sanctum_token',data.token);
+           //console.log(response.data.token)
+           console.log(data)
 
          }catch(error){
             console.log(error);
@@ -36,16 +45,18 @@ export default function Login(){
     const fetchData=async()=>{
 
         try{
-
+            
             const token=localStorage.getItem('sanctum_token');
 
-            const response=await axios.get("http://localhost:8000/api/user",{
+            const response=await fetch("http://localhost:8000/api/user",{
                 headers:{
                     'Authorization':`Bearer ${token}`,
                 }
-            });
-
-            setData(response.data.name);
+            }); 
+            
+            const data=await response.json();
+            console.log(data);
+            setData(data.name);
         }
         catch(error){
             console.log(error)
